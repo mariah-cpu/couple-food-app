@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6b57" />
+  <link rel="manifest" href="manifest.json" />
+  <title>两个人的点菜小馆</title>
+  <style>
+    :root{
+      --bg:#fff8f4;
+      --card:#ffffff;
+      --text:#2b2523;
+      --muted:#8a7d78;
+      --primary:#ff6b57;
+      --primary-2:#ff947f;
+      --line:#f0ded7;
+      --good:#39a96b;
+      --shadow:0 10px 30px rgba(83,45,34,.09);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      background:linear-gradient(180deg,#fff4ee 0%,var(--bg) 38%,#fff 100%);
+      color:var(--text);
+      min-height:100vh;
+      padding-bottom:92px;
+    }
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:760px;margin:0 auto}
+    header{
+      position:sticky;top:0;z-index:20;
+      backdrop-filter:blur(18px);
+      background:rgba(255,248,244,.88);
+      border-bottom:1px solid rgba(240,222,215,.8);
+      padding:14px 16px 10px;
+    }
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand h1{font-size:21px;margin:0}
+    .brand p{font-size:12px;color:var(--muted);margin:4px 0 0}
+    .user-switch{
+      display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)
+    }
+    .user-switch button{
+      border:0;background:transparent;padding:8px 12px;border-radius:999px;color:var(--muted)
+    }
+    .user-switch button.active{background:var(--primary);color:#fff}
+    .hero{
+      margin:16px;
+      padding:20px;
+      border-radius:28px;
+      background:linear-gradient(135deg,#ff7a66,#ffb29d);
+      color:#fff;
+      box-shadow:var(--shadow);
+      position:relative;overflow:hidden
+    }
+    .hero:after{
+      content:"🍳";font-size:96px;position:absolute;right:-8px;bottom:-20px;opacity:.22;transform:rotate(-12deg)
+    }
+    .hero h2{margin:0 0 8px;font-size:26px}
+    .hero p{margin:0;font-size:14px;opacity:.95;max-width:72%}
+    .section{padding:0 16px 12px}
+    .section-title{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+    .section-title h3{margin:0;font-size:18px}
+    .chip-row{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+    .chip{
+      border:1px solid var(--line);background:#fff;color:var(--muted);
+      padding:8px 13px;border-radius:999px;white-space:nowrap
+    }
+    .chip.active{background:var(--text);color:#fff;border-color:var(--text)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card{
+      background:var(--card);border:1px solid #f4e5df;border-radius:var(--radius);
+      overflow:hidden;box-shadow:0 8px 22px rgba(83,45,34,.06)
+    }
+    .food-img{
+      height:116px;display:flex;align-items:center;justify-content:center;
+      font-size:52px;background:linear-gradient(135deg,#ffe4da,#fff4ee)
+    }
+    .card-body{padding:13px}
+    .card h4{margin:0 0 6px;font-size:17px}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+    .card-actions{display:flex;align-items:center;justify-content:space-between}
+    .tag{font-size:11px;padding:5px 8px;border-radius:999px;background:#fff1ec;color:#ca5a46}
+    .add{
+      width:34px;height:34px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:21px
+    }
+    .empty{
+      background:#fff;border:1px dashed var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--muted)
+    }
+    .bottom-nav{
+      position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:30;
+      width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);
+      background:rgba(255,255,255,.95);backdrop-filter:blur(18px);
+      border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))
+    }
+    .bottom-nav button{border:0;background:transparent;color:var(--muted);padding:8px 3px;border-radius:14px}
+    .bottom-nav button.active{color:var(--primary);background:#fff1ec}
+    .bottom-nav span{display:block;font-size:20px}
+    .bottom-nav small{font-size:11px}
+    .fab-cart{
+      position:fixed;right:18px;bottom:94px;z-index:25;border:0;border-radius:999px;
+      background:var(--text);color:#fff;padding:12px 16px;box-shadow:var(--shadow)
+    }
+    .badge{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:11px;margin-left:6px}
+    .panel{
+      position:fixed;inset:0;z-index:50;background:rgba(40,30,28,.38);display:none;align-items:flex-end
+    }
+    .panel.show{display:flex}
+    .sheet{
+      width:min(760px,100%);margin:0 auto;background:#fff;border-radius:28px 28px 0 0;
+      max-height:88vh;overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))
+    }
+    .sheet-head{display:flex;justify-content:space-between;align-items:center}
+    .sheet-head h3{margin:0}
+    .close{border:0;background:#f7ece8;width:36px;height:36px;border-radius:50%}
+    .cart-item,.order-card,.vote-card,.setting-card{
+      background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0
+    }
+    .cart-line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .qty{display:flex;gap:8px;align-items:center}
+    .qty button{border:1px solid var(--line);background:#fff;width:30px;height:30px;border-radius:50%}
+    textarea,input,select{
+      width:100%;border:1px solid var(--line);border-radius:14px;padding:11px;background:#fff;margin-top:8px
+    }
+    .primary{
+      width:100%;border:0;border-radius:16px;background:var(--primary);color:#fff;padding:13px;font-weight:700;margin-top:12px
+    }
+    .secondary{
+      border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px
+    }
+    .order-top{display:flex;justify-content:space-between;gap:12px}
+    .status{font-size:12px;border-radius:999px;padding:6px 9px;background:#fff1ec;color:#ca5a46;height:max-content}
+    .order-items{font-size:13px;color:var(--muted);margin:10px 0}
+    .progress{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px}
+    .progress i{height:6px;border-radius:999px;background:#f1e2dc}
+    .progress i.on{background:var(--primary)}
+    .vote-help{
+      margin-top:6px;
+      font-size:13px;
+      color:var(--muted)
+    }
+    .vote-current{
+      margin-top:10px;
+      padding:9px 11px;
+      border-radius:12px;
+      background:#fff8f4;
+      border:1px solid var(--line);
+      font-size:13px
+    }
+    .vote-summary{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:10px
+    }
+    .person-vote{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:9px 10px;
+      font-size:12px;
+      background:#fff
+    }
+    .person-vote strong{display:block;margin-bottom:4px}
+    .person-vote .pending{color:var(--muted)}
+    .switch-hint{
+      margin-top:10px;
+      padding:10px;
+      border-radius:12px;
+      background:#f7f3ff;
+      color:#5e4b8b;
+      font-size:12px
+    }
+    .vote-buttons{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:9px;
+      margin-top:12px
+    }
+    .vote-buttons button{
+      border:2px solid var(--line);
+      background:#fff;
+      border-radius:15px;
+      padding:13px 14px;
+      text-align:left;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:10px
+    }
+    .vote-buttons button:hover{border-color:var(--primary-2)}
+    .vote-buttons button.selected{
+      background:var(--primary);
+      color:#fff;
+      border-color:var(--primary);
+      box-shadow:0 8px 18px rgba(255,107,87,.22)
+    }
+    .match{background:#eaf8ef;color:#267a49;border-radius:14px;padding:10px;font-size:13px;margin-top:10px}
+    @media(min-width:520px){
+      .vote-buttons{grid-template-columns:repeat(3,1fr)}
+      .vote-buttons button{justify-content:center;text-align:center}
+    }
+    .hidden{display:none!important}
+    .toast{
+      position:fixed;left:50%;bottom:150px;transform:translateX(-50%);
+      background:#2b2523;color:#fff;padding:10px 14px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.2s
+    }
+    .toast.show{opacity:1}
+    @media(min-width:680px){
+      .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .food-img{height:140px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="topline">
+      <div class="brand">
+        <h1>两个人的点菜小馆</h1>
+        <p id="greeting">今天想吃点什么？</p>
+      </div>
+      <div class="user-switch">
+        <button data-user="Ran">Ran</button>
+        <button data-user="男友">男友</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="menuView">
+      <div class="hero">
+        <h2>今晚，谁来掌勺？</h2>
+        <p>选好想吃的菜，提交订单，让另一半接单。</p>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <h3>菜单</h3>
+          <button class="secondary" id="randomBtn">🎲 随机选菜</button>
+        </div>
+        <div class="chip-row" id="categoryChips"></div>
+        <div class="grid" id="menuGrid"></div>
+      </div>
+    </section>
+
+    <section id="ordersView" class="hidden">
+      <div class="section">
+        <div class="section-title"><h3>订单</h3></div>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <section id="votesView" class="hidden">
+      <div class="section">
+        <div class="section-title"><h3>今天吃什么</h3></div>
+        <div class="setting-card">
+          <strong>怎么完成 Match？</strong>
+          <p style="margin:8px 0 0;color:var(--muted);font-size:13px">
+            Ran 先用自己的身份投票，再切换到“男友”身份投票。同一道菜两个人都选择“想吃”，就会显示 Match。
+          </p>
+        </div>
+        <div id="votesList"></div>
+      </div>
+    </section>
+
+    <section id="settingsView" class="hidden">
+      <div class="section">
+        <div class="section-title"><h3>我们的小馆</h3></div>
+        <div class="setting-card">
+          <strong>当前身份</strong>
+          <p id="currentUserText"></p>
+          <small style="color:var(--muted)">数据会保存在这台设备的浏览器里。</small>
+        </div>
+
+        <div class="setting-card">
+          <strong>添加一道菜</strong>
+          <input id="newDishName" placeholder="菜名，例如：红烧肉" />
+          <input id="newDishEmoji" placeholder="Emoji，例如：🍖" maxlength="4" />
+          <select id="newDishCategory">
+            <option>主食</option><option>家常菜</option><option>肉类</option><option>蔬菜</option><option>甜品</option>
+          </select>
+          <input id="newDishTime" type="number" placeholder="制作时间（分钟）" />
+          <button class="primary" id="addDishBtn">添加到菜单</button>
+        </div>
+
+        <div class="setting-card">
+          <strong>重置演示数据</strong>
+          <button class="secondary" id="resetBtn" style="margin-top:10px">恢复初始菜单和订单</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab-cart" id="cartBtn">🛒 购物车 <span class="badge" id="cartCount">0</span></button>
+
+<nav class="bottom-nav">
+  <button class="active" data-tab="menu"><span>🍽️</span><small>点菜</small></button>
+  <button data-tab="orders"><span>🧾</span><small>订单</small></button>
+  <button data-tab="votes"><span>💞</span><small>投票</small></button>
+  <button data-tab="settings"><span>⚙️</span><small>设置</small></button>
+</nav>
+
+<div class="panel" id="cartPanel">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>我的购物车</h3>
+      <button class="close" id="closeCart">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <textarea id="orderNote" rows="3" placeholder="备注：少辣、不要香菜……"></textarea>
+    <select id="cookSelect">
+      <option value="男友">请男友做</option>
+      <option value="Ran">请 Ran 做</option>
+    </select>
+    <input id="mealTime" type="time" />
+    <button class="primary" id="submitOrder">提交订单</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const seedDishes = [
+  {id:1,name:"番茄炒蛋",emoji:"🍅",category:"家常菜",time:15,spice:"不辣"},
+  {id:2,name:"可乐鸡翅",emoji:"🍗",category:"肉类",time:35,spice:"不辣"},
+  {id:3,name:"牛肉面",emoji:"🍜",category:"主食",time:30,spice:"微辣"},
+  {id:4,name:"麻婆豆腐",emoji:"🌶️",category:"家常菜",time:25,spice:"中辣"},
+  {id:5,name:"蒜蓉西兰花",emoji:"🥦",category:"蔬菜",time:12,spice:"不辣"},
+  {id:6,name:"煎牛排",emoji:"🥩",category:"肉类",time:25,spice:"不辣"},
+  {id:7,name:"蛋炒饭",emoji:"🍚",category:"主食",time:18,spice:"不辣"},
+  {id:8,name:"冰淇淋",emoji:"🍨",category:"甜品",time:2,spice:"不辣"}
+];
+
+const statusSteps = ["等待接单","已接单","制作中","可以吃了","已完成"];
+
+let state = JSON.parse(localStorage.getItem("coupleFoodState")) || {
+  currentUser:"Ran",
+  dishes:seedDishes,
+  cart:[],
+  orders:[],
+  votes:{}
+};
+
+let activeCategory="全部";
+let activeTab="menu";
+
+function save(){ localStorage.setItem("coupleFoodState", JSON.stringify(state)); }
+function toast(msg){
+  const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1500);
+}
+function renderUser(){
+  document.querySelectorAll(".user-switch button").forEach(b=>b.classList.toggle("active",b.dataset.user===state.currentUser));
+  document.getElementById("greeting").textContent=`${state.currentUser}，今天想吃点什么？`;
+  document.getElementById("currentUserText").textContent=state.currentUser;
+  document.getElementById("cookSelect").value=state.currentUser==="Ran"?"男友":"Ran";
+}
+function renderCategories(){
+  const cats=["全部",...new Set(state.dishes.map(d=>d.category))];
+  const box=document.getElementById("categoryChips");
+  box.innerHTML=cats.map(c=>`<button class="chip ${c===activeCategory?'active':''}" data-cat="${c}">${c}</button>`).join("");
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;renderCategories();renderMenu();});
+}
+function renderMenu(){
+  const list=activeCategory==="全部"?state.dishes:state.dishes.filter(d=>d.category===activeCategory);
+  document.getElementById("menuGrid").innerHTML=list.map(d=>`
+    <article class="card">
+      <div class="food-img">${d.emoji}</div>
+      <div class="card-body">
+        <h4>${d.name}</h4>
+        <div class="meta">${d.time} 分钟 · ${d.spice}</div>
+        <div class="card-actions">
+          <span class="tag">${d.category}</span>
+          <button class="add" onclick="addToCart(${d.id})">＋</button>
+        </div>
+      </div>
+    </article>`).join("");
+}
+function addToCart(id){
+  const found=state.cart.find(x=>x.id===id);
+  if(found) found.qty++; else state.cart.push({id,qty:1});
+  save();renderCartCount();toast("已加入购物车");
+}
+function renderCartCount(){
+  document.getElementById("cartCount").textContent=state.cart.reduce((s,x)=>s+x.qty,0);
+}
+function renderCart(){
+  const box=document.getElementById("cartItems");
+  if(!state.cart.length){box.innerHTML=`<div class="empty">购物车还是空的 🍽️</div>`;return;}
+  box.innerHTML=state.cart.map(item=>{
+    const d=state.dishes.find(x=>x.id===item.id);
+    return `<div class="cart-item">
+      <div class="cart-line">
+        <div><strong>${d.emoji} ${d.name}</strong><div class="meta">${d.time} 分钟</div></div>
+        <div class="qty">
+          <button onclick="changeQty(${d.id},-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${d.id},1)">＋</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+function changeQty(id,delta){
+  const item=state.cart.find(x=>x.id===id); item.qty+=delta;
+  if(item.qty<=0) state.cart=state.cart.filter(x=>x.id!==id);
+  save();renderCart();renderCartCount();
+}
+function submitOrder(){
+  if(!state.cart.length){toast("先选几道菜吧");return;}
+  const cook=document.getElementById("cookSelect").value;
+  const note=document.getElementById("orderNote").value.trim();
+  const mealTime=document.getElementById("mealTime").value;
+  const order={
+    id:Date.now(),
+    customer:state.currentUser,
+    cook,
+    items:state.cart.map(x=>({...x})),
+    note,mealTime,
+    status:0,
+    createdAt:new Date().toLocaleString("zh-CN")
+  };
+  state.orders.unshift(order);
+  state.cart=[];
+  document.getElementById("orderNote").value="";
+  save();renderCartCount();renderOrders();
+  document.getElementById("cartPanel").classList.remove("show");
+  toast("订单已经提交啦");
+}
+function renderOrders(){
+  const box=document.getElementById("ordersList");
+  if(!state.orders.length){box.innerHTML=`<div class="empty">还没有订单，去点一道菜吧。</div>`;return;}
+  box.innerHTML=state.orders.map(o=>{
+    const items=o.items.map(i=>`${state.dishes.find(d=>d.id===i.id)?.name||"已删除菜品"} ×${i.qty}`).join("、");
+    const canAdvance=o.cook===state.currentUser && o.status<4;
+    return `<div class="order-card">
+      <div class="order-top">
+        <div>
+          <strong>${o.customer} 点给 ${o.cook}</strong>
+          <div class="meta">${o.createdAt}${o.mealTime?` · 希望 ${o.mealTime} 吃`:""}</div>
+        </div>
+        <span class="status">${statusSteps[o.status]}</span>
+      </div>
+      <div class="order-items">${items}</div>
+      ${o.note?`<div class="meta">备注：${o.note}</div>`:""}
+      <div class="progress">${statusSteps.map((_,i)=>`<i class="${i<=o.status?'on':''}"></i>`).join("")}</div>
+      ${canAdvance?`<button class="primary" onclick="advanceOrder(${o.id})">${o.status===0?"接单":o.status===1?"开始制作":o.status===2?"通知可以吃了":"标记已完成"}</button>`:""}
+    </div>`;
+  }).join("");
+}
+function advanceOrder(id){
+  const o=state.orders.find(x=>x.id===id);
+  if(o && o.status<4){o.status++;save();renderOrders();toast(statusSteps[o.status]);}
+}
+function renderVotes(){
+  const box=document.getElementById("votesList");
+  box.innerHTML=state.dishes.map(d=>{
+    const userVote=state.votes[d.id]?.[state.currentUser]||"";
+    const other=state.currentUser==="Ran"?"男友":"Ran";
+    const otherVote=state.votes[d.id]?.[other]||"";
+    const match=userVote==="want"&&otherVote==="want";
+    const label = v => v==="want" ? "😍 想吃" : v==="ok" ? "🙂 都可以" : v==="no" ? "🙅 不想吃" : "尚未投票";
+    const ranVote = state.votes[d.id]?.["Ran"] || "";
+    const bfVote = state.votes[d.id]?.["男友"] || "";
+    const currentText = userVote ? `你当前选择：${label(userVote)}` : "你还没有选择";
+    const waitingOther = userVote && !otherVote;
+    return `<div class="vote-card">
+      <strong>${d.emoji} ${d.name}</strong>
+      <div class="vote-help">当前身份是 <b>${state.currentUser}</b>。请选择你自己的偏好：</div>
+      <div class="vote-current">${currentText}</div>
+      <div class="vote-summary">
+        <div class="person-vote">
+          <strong>Ran</strong>
+          <span class="${ranVote?'':'pending'}">${label(ranVote)}</span>
+        </div>
+        <div class="person-vote">
+          <strong>男友</strong>
+          <span class="${bfVote?'':'pending'}">${label(bfVote)}</span>
+        </div>
+      </div>
+      <div class="vote-buttons">
+        <button class="${userVote==='want'?'selected':''}" onclick="vote(${d.id},'want')">😍 <span>想吃</span></button>
+        <button class="${userVote==='ok'?'selected':''}" onclick="vote(${d.id},'ok')">🙂 <span>都可以</span></button>
+        <button class="${userVote==='no'?'selected':''}" onclick="vote(${d.id},'no')">🙅 <span>不想吃</span></button>
+      </div>
+      ${waitingOther?`<div class="switch-hint">现在切换到 ${other} 的身份，再为这道菜投票，就能完成双方匹配。</div>`:""}
+      ${match?`<div class="match">💞 Match！你们两个人都想吃这道菜。</div>`:""}
+    </div>`;
+  }).join("");
+}
+function vote(id,value){
+  state.votes[id]=state.votes[id]||{};
+  state.votes[id][state.currentUser]=value;
+  save();
+  renderVotes();
+  const label=value==="want"?"想吃":value==="ok"?"都可以":"不想吃";
+  toast(`已选择：${label}`);
+}
+function switchTab(tab){
+  activeTab=tab;
+  ["menu","orders","votes","settings"].forEach(t=>{
+    document.getElementById(t+"View").classList.toggle("hidden",t!==tab);
+  });
+  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.getElementById("cartBtn").classList.toggle("hidden",tab!=="menu");
+  if(tab==="orders")renderOrders();
+  if(tab==="votes")renderVotes();
+}
+function addDish(){
+  const name=document.getElementById("newDishName").value.trim();
+  const emoji=document.getElementById("newDishEmoji").value.trim()||"🍽️";
+  const category=document.getElementById("newDishCategory").value;
+  const time=parseInt(document.getElementById("newDishTime").value||"15",10);
+  if(!name){toast("请先填写菜名");return;}
+  state.dishes.push({id:Date.now(),name,emoji,category,time,spice:"可调整"});
+  save();renderCategories();renderMenu();renderVotes();
+  ["newDishName","newDishEmoji","newDishTime"].forEach(id=>document.getElementById(id).value="");
+  toast("已经加进菜单");
+}
+function resetData(){
+  state={currentUser:"Ran",dishes:seedDishes,cart:[],orders:[],votes:{}};
+  save();renderAll();toast("已恢复初始数据");
+}
+function randomDish(){
+  const d=state.dishes[Math.floor(Math.random()*state.dishes.length)];
+  toast(`今天可以吃：${d.name} ${d.emoji}`);
+}
+function renderAll(){
+  renderUser();renderCategories();renderMenu();renderCartCount();renderOrders();renderVotes();
+}
+document.querySelectorAll(".user-switch button").forEach(b=>b.onclick=()=>{
+  state.currentUser=b.dataset.user;save();renderAll();
+});
+document.querySelectorAll(".bottom-nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.getElementById("cartBtn").onclick=()=>{renderCart();document.getElementById("cartPanel").classList.add("show");};
+document.getElementById("closeCart").onclick=()=>document.getElementById("cartPanel").classList.remove("show");
+document.getElementById("cartPanel").onclick=e=>{if(e.target.id==="cartPanel")e.currentTarget.classList.remove("show")};
+document.getElementById("submitOrder").onclick=submitOrder;
+document.getElementById("addDishBtn").onclick=addDish;
+document.getElementById("resetBtn").onclick=resetData;
+document.getElementById("randomBtn").onclick=randomDish;
+renderAll();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}
+</script>
+</body>
+</html>
